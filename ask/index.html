@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+  <title>问思想库 · 吕博士可持续商业思想库</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+<link rel="canonical" href="https://sustainablebusinesssmart.com/ask/"></head>
+<body data-site-build="true">
+  <header class="topbar">
+    <a class="brand" href="../">
+      <span class="brand-mark" aria-hidden="true">吕</span>
+      <span>可持续商业思想库</span>
+    </a>
+    <button class="reset history-button" id="history-button" type="button" aria-controls="history-panel" aria-expanded="false">对话记录</button>
+  </header>
+  <button class="history-backdrop" id="history-backdrop" type="button" aria-label="关闭历史"></button>
+  <aside class="history-panel" id="history-panel" aria-label="对话历史">
+    <div class="history-actions">
+      <button class="reset" id="reset" type="button"><span aria-hidden="true">＋</span> 新对话</button>
+      <button class="reset history-close" id="history-close" type="button">关闭</button>
+    </div>
+    <section class="history-box" aria-labelledby="history-heading">
+      <div class="history-heading">
+        <h2 id="history-heading">对话记录</h2>
+        <span id="history-usage">每个 IP 20 个名额</span>
+      </div>
+      <p class="history-hint">每个 IP 最多保存 20 个对话。</p>
+      <p class="history-hint" id="no-history">暂无对话</p>
+      <ul id="history-list" class="history-list"></ul>
+    </section>
+  </aside>
+  <main id="viewport" class="viewport">
+    <div class="conversation">
+      <section id="empty" class="welcome" aria-labelledby="welcome-title">
+        <div class="welcome-title">
+          <h1 id="welcome-title">想了解什么？</h1>
+          <p>探索吕博士的可持续商业观点、方法和案例。</p>
+        </div>
+        <div id="examples" class="suggestions" aria-label="示例问题"></div>
+        <noscript><p>请启用 JavaScript 使用问答。</p></noscript>
+      </section>
+      <section id="output" role="log" aria-label="问答记录" class="transcript"></section>
+    </div>
+  </main>
+  <footer class="dock">
+    <div class="composer">
+      <div class="saving-status">
+        <p id="saving-notice" role="status" hidden></p>
+        <button class="reset" id="save-current" type="button" hidden>保存当前对话</button>
+      </div>
+      <form id="ask" novalidate>
+        <label class="sr-only" for="question">输入问题</label>
+        <textarea id="question" rows="1" maxlength="500" autocomplete="off" spellcheck="false" placeholder="向思想库提问"></textarea>
+        <button type="submit" id="submit" aria-label="发送问题" title="发送问题" disabled><span aria-hidden="true">↑</span></button>
+      </form>
+    </div>
+  </footer>
+</body>
+</html>

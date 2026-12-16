@@ -47,7 +47,8 @@ button, select { cursor: pointer; }
 .sidebar-foot { display: flex; justify-content: space-between; padding: 12px 20px; color: #7f978b; border-top: 1px solid rgba(255,255,255,.08); font-size: 9px; }
 
 .main-shell { position: relative; min-height: 100vh; margin-left: var(--sidebar); }
-.top-tools { height: 66px; display: flex; justify-content: flex-end; align-items: center; padding: 0 4.2vw; border-bottom: 1px solid var(--line); }
+.top-tools { height: 66px; display: flex; justify-content: flex-end; align-items: center; gap: 10px; padding: 0 4.2vw; border-bottom: 1px solid var(--line); }
+.top-tools .ask-entry { color: white; background: var(--green); border-radius: 7px; padding: 8px 14px; font-weight: 700; }
 .search-button { display: flex; min-width: 205px; align-items: center; justify-content: space-between; gap: 20px; padding: 8px 11px 8px 15px; color: var(--muted); background: rgba(255,255,255,.45); border: 1px solid var(--line); border-radius: 7px; }
 kbd { padding: 1px 7px; background: var(--paper-deep); border: 1px solid #d1c8b8; border-radius: 4px; font-size: 11px; }
 .content { width: min(1180px, calc(100% - 8vw)); margin: 0 auto; padding: 56px 0 100px; }
@@ -248,9 +249,24 @@ kbd { padding: 1px 7px; background: var(--paper-deep); border: 1px solid #d1c8b8
 .book-figure { margin: 0; overflow: hidden; background: #f7f4ed; border: 1px solid var(--line); }
 .book-figure a { display: block; }
 .book-figure img { display: block; width: 100%; height: auto; background: #f7f4ed; }
-.book-figure figcaption { display: flex; justify-content: space-between; gap: 20px; padding: 15px 18px; background: var(--white); border-top: 1px solid var(--line); }
-.book-figure figcaption strong { font-family: var(--serif); font-size: 14px; }
-.book-figure figcaption span { color: var(--muted); font-size: 10px; text-align: right; }
+html:has(.book-figure figcaption:target) { scroll-behavior: auto; }
+.book-figure figcaption {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px;
+  padding: 18px 22px 20px; text-align: left; background: var(--white); border-top: 1px solid var(--line);
+  scroll-margin-top: clamp(90px, 35vh, 360px); overflow-wrap: anywhere;
+}
+.book-figure figcaption strong { font-family: var(--serif); font-size: 17px; line-height: 1.6; color: var(--ink); font-weight: 700; }
+.book-figure figcaption span { color: var(--muted); font-size: 12px; line-height: 1.65; text-align: left; }
+.book-figure figcaption span a { display: inline-block; color: var(--green); font-weight: 600; line-height: 1.8; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #91b4a5; }
+.book-figure figcaption span a:hover { text-decoration-color: currentColor; }
+.book-figure figcaption p {
+  margin: 8px 0 0; padding-top: 10px; border-top: 1px solid var(--line);
+  font: 400 13px/1.85 var(--sans); color: #475c53; text-align: left;
+}
+@media (max-width: 600px) {
+  .book-figure figcaption { padding: 14px 15px 16px; }
+  .book-figure figcaption strong { font-size: 16px; }
+}
 .book-figure.feature img { max-height: 720px; object-fit: contain; }
 
 .graph-toolbar { display: flex; align-items: end; gap: 15px; margin-bottom: 13px; padding: 12px 14px; background: var(--white); border: 1px solid var(--line); }
@@ -309,6 +325,8 @@ kbd { padding: 1px 7px; background: var(--paper-deep); border: 1px solid #d1c8b8
   .mobile-bar { position: sticky; top: 0; z-index: 20; height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; color: white; background: var(--green-dark); }
   .mobile-bar button { color: white; background: transparent; border: 0; font-size: 20px; }
   .mobile-bar a { font-family: var(--serif); font-weight: 700; }
+  .mobile-actions { display: flex; align-items: center; gap: 6px; }
+  .mobile-actions .ask-entry { border: 1px solid #ffffff70; border-radius: 6px; padding: 2px 9px; }
   .top-tools { display: none; }
   .content { width: min(100% - 30px, 720px); padding: 34px 0 70px; }
   .home-hero { padding: 42px 26px 48px; }
@@ -338,8 +356,6 @@ kbd { padding: 1px 7px; background: var(--paper-deep); border: 1px solid #d1c8b8
   .claim-box { padding: 22px; }
   .claim-box p { font-size: 18px; }
   .section-title { align-items: start; flex-direction: column; }
-  .book-figure figcaption { align-items: start; flex-direction: column; }
-  .book-figure figcaption span { text-align: left; }
   .graph-toolbar { align-items: stretch; flex-direction: column; }
   .graph-toolbar > span { margin-left: 0; }
   .graph-stage, #knowledgeGraph { min-height: 580px; height: 580px; }
