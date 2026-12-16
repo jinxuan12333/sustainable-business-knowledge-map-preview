@@ -1,14 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1080" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1850 1080" role="img" aria-labelledby="title description">
   <title id="title">图2-3 可持续发展经营战略思维体系</title>
   <desc id="description">以成为最让人信赖的可持续经营的卓越企业为目标，图示列出三重绩效、利益相关方、内外流程链接和学习与发展四个层次的目标与行动。</desc>
   <defs>
     <style>
-      .txt{font-family:'Noto Sans SC','Microsoft YaHei',sans-serif;fill:#111}.goal{font-size:30px;font-weight:700;fill:#fff}.layer{font-size:33px;font-weight:700}.boxtext{font-size:25px;font-weight:600}.small{font-size:23px;font-weight:600}.band{font-size:25px;font-weight:700;fill:#fff}.outline{fill:#fff;stroke:#252525;stroke-width:2.5}.dash{fill:#fff;stroke:#252525;stroke-width:2.5;stroke-dasharray:10 8}.gray{fill:#858585}.black{fill:#222}.line{fill:none;stroke:#333;stroke-width:2.5}.arrow{fill:#777}.roof{fill:#272727}
+      .txt{font-family:'Noto Sans SC','Microsoft YaHei',sans-serif;fill:#111}.goal{font-size:26px;font-weight:700;fill:#fff}.layer{font-size:33px;font-weight:700}.boxtext{font-size:22px;font-weight:600}.small{font-size:23px;font-weight:600}.band{font-size:25px;font-weight:700;fill:#fff}.outline{fill:#fff;stroke:#252525;stroke-width:2.5}.dash{fill:#fff;stroke:#252525;stroke-width:2.5;stroke-dasharray:10 8}.gray{fill:#858585}.black{fill:#222}.line{fill:none;stroke:#333;stroke-width:2.5}.arrow{fill:#777}.roof{fill:#272727}
     </style>
     <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#333"/></marker>
   </defs>
   <polygon points="310,74 900,22 1490,74" class="roof"/>
-  <text x="900" y="62" text-anchor="middle" class="txt goal">成为最让人信赖的可持续经营的卓越企业</text>
+  <text x="900" y="68" text-anchor="middle" class="txt goal">成为最让人信赖的可持续经营的卓越企业</text>
   <text x="76" y="165" class="txt layer">三重绩效</text>
   <path d="M143 208 L117 236 L126 236 L126 278 L160 278 L160 236 L169 236 Z" class="arrow"/>
   <text x="63" y="360" class="txt layer">利益相关方</text>

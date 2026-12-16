@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 940" role="img" aria-labelledby="title description">
   <title id="title">图1-10 可持续商业战略思维的“1—2—3”底层逻辑流程</title>
-  <desc id="description">企业宗旨、战略、公司治理、行动、财务绩效与社会绩效围绕市场战略和非市场战略展开；中心由环境、社会、经济以及经济属性、社会属性构成。</desc>
+  <desc id="description">企业宗旨、披露、公司治理、行动、财务绩效与社会绩效围绕市场战略和非市场战略展开；中心由环境、社会、经济以及经济属性、社会属性构成。</desc>
   <defs>
     <style>
       .frame{fill:none;stroke:#5d6c6d;stroke-width:2;stroke-dasharray:2 8}.label{fill:#273d3c}.dark{fill:#2e3738}.ring{fill:none;stroke:#879292;stroke-width:6}.circle{fill:#767f80;stroke:#4a5555;stroke-width:2}.light{fill:#faf9f4;stroke:#4a5555;stroke-width:2}.txt{font-family:'Noto Sans SC','Microsoft YaHei',sans-serif;fill:#111}.small{font-size:27px;font-weight:600}.medium{font-size:33px;font-weight:700}.large{font-size:43px;font-weight:700}.diamond-text{font-size:28px;font-weight:700}.connector-text{font-size:21px;font-weight:700}.white{fill:#fff}.line{stroke:#202829;stroke-width:4;fill:none}.arc{fill:none;stroke:#202829;stroke-width:3}.diamond{fill:#303839}.box{fill:#3e4647}.connector-box,.value-box{fill:#faf9f4;stroke:#879292;stroke-width:2}
@@ -18,12 +18,13 @@
   <text x="1245" y="723" text-anchor="middle" class="txt medium white">社会绩效</text>
 
   <circle cx="720" cy="100" r="50" class="circle"/>
-  <text x="720" y="115" text-anchor="middle" class="txt large white">战略</text>
+  <text x="720" y="115" text-anchor="middle" class="txt large white">披露</text>
   <circle cx="720" cy="790" r="50" class="circle"/>
   <text x="720" y="806" text-anchor="middle" class="txt large white">行动</text>
   <line x1="720" y1="152" x2="720" y2="205" class="line"/>
   <line x1="720" y1="694" x2="720" y2="740" class="line"/>
 
+  <circle cx="720" cy="452" r="286" class="ring"/>
   <polygon points="92,390 220,275 348,390 220,505" class="diamond"/>
   <text x="220" y="370" text-anchor="middle" class="txt diamond-text white">企业确立</text>
   <text x="220" y="410" text-anchor="middle" class="txt diamond-text white">实质性议题</text>
@@ -39,10 +40,9 @@
   <rect x="982" y="363" width="124" height="48" rx="8" class="connector-box"/>
   <text x="1044" y="396" text-anchor="middle" class="txt connector-text">非市场战略</text>
 
-  <circle cx="720" cy="452" r="286" class="ring"/>
   <path d="M456 358 A286 286 0 0 1 984 358" class="arc"/>
   <rect x="500" y="166" width="440" height="54" rx="8" class="value-box"/>
-  <text x="720" y="202" text-anchor="middle" class="txt small">为重要利益相关方共享价值</text>
+  <text x="720" y="202" text-anchor="middle" class="txt small">多利益相关方共享价值</text>
   <path d="M458 542 A286 286 0 0 0 982 542" class="arc"/>
   <rect x="500" y="638" width="440" height="54" rx="8" class="value-box"/>
   <text x="720" y="675" text-anchor="middle" class="txt medium">绿色可持续的增长与发展</text>
