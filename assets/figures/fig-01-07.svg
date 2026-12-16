@@ -35,4 +35,4 @@
 
   <circle cx="866" cy="812" r="7" class="bullet"/><text x="892" y="822" class="txt small">单一财务绩效指标、股东利益最大化经营方针</text>
   <circle cx="866" cy="870" r="7" class="bullet"/><text x="892" y="880" class="txt small">重短期目标、偏投机策略、被动承担社会责任</text>
-</svg>
+<style>text,tspan,foreignObject *{font-family:"Microsoft YaHei","微软雅黑",sans-serif!important}</style></svg>

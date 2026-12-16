@@ -8,7 +8,7 @@
   <title>问思想库 · 吕博士可持续商业思想库</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
-<link rel="canonical" href="https://sustainablebusinesssmart.com/ask/"></head>
+<link rel="canonical" href="https://sustainablebusinesssmart.com/ask/"><link href="../assets/fonts.css" rel="stylesheet"></head>
 <body data-site-build="true">
   <header class="topbar">
     <a class="brand" href="../">
@@ -26,9 +26,9 @@
     <section class="history-box" aria-labelledby="history-heading">
       <div class="history-heading">
         <h2 id="history-heading">对话记录</h2>
-        <span id="history-usage">每个 IP 20 个名额</span>
+        <span id="history-usage"></span>
       </div>
-      <p class="history-hint">每个 IP 最多保存 20 个对话。</p>
+      <p class="history-hint">记录保存在当前浏览器。</p>
       <p class="history-hint" id="no-history">暂无对话</p>
       <ul id="history-list" class="history-list"></ul>
     </section>
@@ -52,12 +52,15 @@
         <p id="saving-notice" role="status" hidden></p>
         <button class="reset" id="save-current" type="button" hidden>保存当前对话</button>
       </div>
+      <div class="context" hidden id="context"><a id="original" target="_blank" rel="noopener noreferrer"></a><button type="button" id="removeContext" aria-label="移除引用">×</button></div>
       <form id="ask" novalidate>
         <label class="sr-only" for="question">输入问题</label>
         <textarea id="question" rows="1" maxlength="500" autocomplete="off" spellcheck="false" placeholder="向思想库提问"></textarea>
+        <button class="reset" id="cancel" type="button" hidden>停止</button>
         <button type="submit" id="submit" aria-label="发送问题" title="发送问题" disabled><span aria-hidden="true">↑</span></button>
       </form>
     </div>
   </footer>
 </body>
 </html>
+

@@ -35,4 +35,4 @@
   <line x1="800" y1="170" x2="800" y2="890" stroke="#d5cbb8" stroke-width="2" stroke-dasharray="10 12"/>
   <text x="405" y="915" text-anchor="middle" class="note">循环销售：回收、翻新后再次投入使用</text>
   <text x="1210" y="915" text-anchor="middle" class="note">分类利用：部件再利用、废品再生或焚烧发电</text>
-</svg>
+<style>text,tspan,foreignObject *{font-family:"Microsoft YaHei","微软雅黑",sans-serif!important}</style></svg>

@@ -14,4 +14,4 @@
   <path d="M330 260 L715 450" class="line"/><path d="M780 288 V413" class="line"/><path d="M1230 260 L845 450" class="line"/>
   <path d="M720 686 V600" class="line"/><path d="M705 725 L340 550" class="line"/><path d="M855 725 L1220 550" class="line"/>
   <path d="M690 815 H360" class="line dashed"/><path d="M870 815 H1200" class="line dashed"/>
-</svg>
+<style>text,tspan,foreignObject *{font-family:"Microsoft YaHei","微软雅黑",sans-serif!important}</style></svg>

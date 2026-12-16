@@ -14,4 +14,4 @@
   <circle cx="1275" cy="415" r="83" class="node"/><text x="1275" y="395" text-anchor="middle" class="txt label white">企业</text><text x="1275" y="435" text-anchor="middle" class="txt label white">价值</text><text x="1275" y="475" text-anchor="middle" class="txt label white">视角</text>
   <circle cx="285" cy="835" r="83" class="node"/><text x="285" y="815" text-anchor="middle" class="txt label white">行业</text><text x="285" y="855" text-anchor="middle" class="txt label white">生态</text><text x="285" y="895" text-anchor="middle" class="txt label white">视角</text>
   <circle cx="1275" cy="835" r="83" class="node"/><text x="1275" y="815" text-anchor="middle" class="txt label white">社会</text><text x="1275" y="855" text-anchor="middle" class="txt label white">与环境</text><text x="1275" y="895" text-anchor="middle" class="txt label white">视角</text>
-</svg>
+<style>text,tspan,foreignObject *{font-family:"Microsoft YaHei","微软雅黑",sans-serif!important}</style></svg>

@@ -62,4 +62,4 @@
 
   <path d="M495 268 L495 220 L475 220 L475 170 M877 268 L877 205 L900 205 L900 192 M1240 268 L1240 220 L1315 220 L1315 170 M1585 268 L1585 220 L1585 220 L1585 170" class="line" marker-end="url(#arrowhead)"/>
   <path d="M495 397 L495 378 M880 397 L880 378 M1240 397 L1240 378 M1595 397 L1595 378" class="line" marker-end="url(#arrowhead)"/>
-</svg>
+<style>text,tspan,foreignObject *{font-family:"Microsoft YaHei","微软雅黑",sans-serif!important}</style></svg>

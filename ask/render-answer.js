@@ -1,4 +1,4 @@
-import { groupSources, siteOrigin, sourceLink, tools } from "./citations.js";
+import { groupSources, sourceLink, tools } from "./citations.js";
 
 export function element(tag, text) {
   const node = document.createElement(tag);
@@ -8,7 +8,7 @@ export function element(tag, text) {
 
 function external(path, text) {
   const link = element("a", text);
-  link.href = new URL(path, siteOrigin).href;
+  link.href = new URL(path, location.origin).href;
   link.target = "_blank";
   link.rel = "noopener noreferrer";
   return link;
@@ -136,6 +136,17 @@ export function renderFinal(container, result) {
       list.append(item);
     }
     container.append(element("h3", "来源"), list);
+  }
+  if (sources.length) {
+    const copy=element('button','复制回答及来源');
+    copy.className='reset copy-reply';copy.type='button';
+    copy.onclick=async()=>{
+      const refs=sources.map(s=>'['+s.number+'] '+s.title+' '+(s.locator||'')+' '+new URL(sourceLink(s),location.origin).href);
+      const text=[prose.innerText,'',...refs].join('\n');
+      try{await navigator.clipboard.writeText(text);copy.textContent='已复制';setTimeout(()=>copy.textContent='复制回答及来源',1500)}
+      catch{prompt('请复制回答与来源',text)}
+    };
+    container.append(copy);
   }
   if (result.generated) {
     const note = element("p", "内容由 AI 生成");

@@ -1,105 +1,130 @@
 (() => {
-  const body = document.body;
-  const root = body.dataset.root || "";
-  const sidebar = document.querySelector("#sidebar");
-  const scrim = document.querySelector("#sidebarScrim");
-  const menuButton = document.querySelector("#menuButton");
-  const dialog = document.querySelector("#searchDialog");
-  const input = document.querySelector("#globalSearch");
-  const results = document.querySelector("#searchResults");
-  let searchIndex = null;
-
-  function setSidebar(open) {
-    sidebar?.classList.toggle("is-open", open);
-    scrim?.classList.toggle("is-open", open);
-    body.classList.toggle("nav-open", open);
-  }
-  menuButton?.addEventListener("click", () => setSidebar(!sidebar.classList.contains("is-open")));
-  scrim?.addEventListener("click", () => setSidebar(false));
-
-  async function ensureIndex() {
-    if (!searchIndex) searchIndex = await fetch(`${root}assets/search-index.json`).then((response) => response.json());
-    return searchIndex;
-  }
-  async function openSearch() {
-    if (!dialog.open) dialog.showModal();
-    await ensureIndex();
-    requestAnimationFrame(() => input.focus());
-  }
-  document.querySelectorAll("[data-search-open]").forEach((button) => button.addEventListener("click", openSearch));
-  document.querySelector("[data-search-close]")?.addEventListener("click", () => dialog.close());
-  dialog?.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "/" && !/input|textarea|select/i.test(document.activeElement.tagName)) { event.preventDefault(); openSearch(); }
-    if (event.key === "Escape") setSidebar(false);
-  });
-
-  const esc = (value) => String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
-  input?.addEventListener("input", async () => {
-    const query = input.value.trim().toLowerCase();
-    if (!query) { results.innerHTML = `<p class="search-hint">输入关键词开始搜索</p>`; return; }
-    const index = await ensureIndex();
-    const tokens = query.split(/\s+/).filter(Boolean);
-    const matches = index.map((item) => {
-      const title = item.title.toLowerCase(); const text = item.text.toLowerCase();
-      const score = tokens.reduce((sum, token) => sum + (title.includes(token) ? 8 : 0) + (text.includes(token) ? 2 : 0), 0);
-      return { ...item, score };
-    }).filter((item) => item.score).sort((a,b) => b.score-a.score).slice(0,20);
-    results.innerHTML = matches.length ? matches.map((item) => `<a href="${root}${item.url}"><small>${esc(item.typeLabel)}</small><strong>${esc(item.title)}</strong><p>${esc(item.summary)}</p></a>`).join("") : `<p class="search-hint">没有找到“${esc(query)}”</p>`;
-  });
-
-  const legacy = location.hash.match(/^#\/(concept|framework|case|logic)\/([^/]+)/);
-  if (legacy) {
-    const dir = { concept:"concepts", framework:"frameworks", case:"cases", logic:"viewpoints" }[legacy[1]];
-    location.replace(`${root}${dir}/${legacy[2].toLowerCase()}/`);
-  }
-
-  async function initGraph() {
-    const stage = document.querySelector("[data-graph]");
-    if (!stage) return;
-    const svgElement = document.querySelector("#knowledgeGraph");
-    const tooltip = document.querySelector("#graphTooltip");
-    const count = document.querySelector("#graphCount");
-    const filter = document.querySelector("#graphType");
-    const reset = document.querySelector("#graphReset");
-    if (!window.d3) { stage.innerHTML = `<p class="graph-error">图谱组件未能加载，请检查网络连接。其它页面仍可正常使用。</p>`; return; }
-    const graph = await fetch(`${root}assets/graph-data.json`).then((response) => response.json());
-    const d3 = window.d3;
-    const width = Math.max(720, stage.clientWidth); const height = Math.max(620, stage.clientHeight);
-    const svg = d3.select(svgElement).attr("viewBox", [0,0,width,height]);
-    const viewport = svg.append("g");
-    const zoom = d3.zoom().scaleExtent([0.25,3]).on("zoom", (event) => viewport.attr("transform", event.transform));
-    svg.call(zoom);
-    let simulation;
-
-    function render(type = "") {
-      viewport.selectAll("*").remove(); simulation?.stop();
-      const baseNodes = type ? graph.nodes.filter((node) => node.type === type) : graph.nodes;
-      const baseIds = new Set(baseNodes.map((node) => node.id));
-      const visibleIds = new Set(baseIds);
-      if (type) graph.edges.forEach((edge) => { if (baseIds.has(edge.source)) visibleIds.add(edge.target); if (baseIds.has(edge.target)) visibleIds.add(edge.source); });
-      const nodes = graph.nodes.filter((node) => visibleIds.has(node.id)).map((node) => ({...node}));
-      const ids = new Set(nodes.map((node) => node.id));
-      const links = graph.edges.filter((edge) => ids.has(edge.source) && ids.has(edge.target)).map((edge) => ({...edge}));
-      count.textContent = `${nodes.length} 个节点 · ${links.length} 条关系`;
-      const link = viewport.append("g").attr("class","graph-links").selectAll("line").data(links).join("line");
-      const node = viewport.append("g").attr("class","graph-nodes").selectAll("circle").data(nodes).join("circle")
-        .attr("r", (d) => d.type === "viewpoint" ? 8 : d.type === "framework" ? 6 : 4)
-        .attr("fill", (d) => d.color).call(d3.drag().on("start", dragStarted).on("drag", dragged).on("end", dragEnded))
-        .on("mouseenter", (event,d) => { tooltip.innerHTML = `<small>${d.type}</small><strong>${esc(d.label)}</strong><p>${esc(d.summary)}</p>`; tooltip.classList.add("show"); })
-        .on("mousemove", (event) => { const rect=stage.getBoundingClientRect(); tooltip.style.left=`${event.clientX-rect.left+16}px`; tooltip.style.top=`${event.clientY-rect.top+16}px`; })
-        .on("mouseleave", () => tooltip.classList.remove("show"))
-        .on("click", (_,d) => { location.href = `${root}${d.url}`; });
-      const labels = viewport.append("g").attr("class","graph-labels").selectAll("text").data(nodes.filter((d) => d.type === "viewpoint" || d.type === "framework")).join("text").text((d) => d.label).attr("font-size", (d) => d.type === "viewpoint" ? 10 : 8);
-      simulation = d3.forceSimulation(nodes).force("link",d3.forceLink(links).id((d)=>d.id).distance((d)=>d.source.type === "viewpoint" ? 72 : 48).strength(.25)).force("charge",d3.forceManyBody().strength((d)=>d.type === "viewpoint" ? -180 : -55)).force("center",d3.forceCenter(width/2,height/2)).force("collision",d3.forceCollide().radius((d)=>d.type === "viewpoint" ? 20 : 10)).on("tick",()=>{ link.attr("x1",d=>d.source.x).attr("y1",d=>d.source.y).attr("x2",d=>d.target.x).attr("y2",d=>d.target.y); node.attr("cx",d=>d.x).attr("cy",d=>d.y); labels.attr("x",d=>d.x+10).attr("y",d=>d.y+3); });
-      function dragStarted(event,d){ if(!event.active)simulation.alphaTarget(.3).restart();d.fx=d.x;d.fy=d.y; }
-      function dragged(event,d){d.fx=event.x;d.fy=event.y;}
-      function dragEnded(event,d){if(!event.active)simulation.alphaTarget(0);d.fx=null;d.fy=null;}
-    }
-    filter.addEventListener("change", () => render(filter.value));
-    reset.addEventListener("click", () => { filter.value=""; render(""); svg.transition().duration(350).call(zoom.transform,d3.zoomIdentity); });
-    render();
-  }
-  initGraph().catch((error) => { const stage=document.querySelector("[data-graph]"); if(stage)stage.innerHTML=`<p class="graph-error">图谱数据加载失败：${esc(error.message)}</p>`; });
+ const $=id=>document.getElementById(id), root=document.body.dataset.root;
+ const sidebar=$('sidebar'), menu=$('menuButton'), scrim=$('sidebarScrim');
+ const small=matchMedia('(max-width:820px)');
+ function drawer(open, focus=true){
+   sidebar.classList.toggle('is-open',open);
+   scrim.classList.toggle('is-open',open);
+   document.body.classList.toggle('nav-open',open);
+   sidebar.inert=small.matches&&!open;
+   document.querySelector('main').inert=open;
+   menu.setAttribute('aria-expanded',String(open));
+   if(focus)(open?$('navClose'):menu).focus();
+ }
+ small.onchange=()=>drawer(false,false);
+ drawer(false,false);
+ menu.onclick=()=>drawer(true);
+ scrim.onclick=$('navClose').onclick=()=>drawer(false);
+ const dialog=$('searchDialog'), input=$('globalSearch'), results=$('searchResults'), filters=$('resultType'), hero=$('homeQuery');
+ let index, loading, limit=10;
+ const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+ function transfer(question,context){
+   const url=new URL(root+'ask/',location.href);
+   try{
+     sessionStorage.setItem('askDraft',JSON.stringify({question,context}));
+     url.hash='draft';
+   }catch{
+     if(question||context){alert('浏览器暂时无法传递草稿，请复制问题后打开问答。');return}
+   }
+   location.assign(url);
+ }
+ function highlight(text,q){
+   const pos=text.toLowerCase().indexOf(q.toLowerCase());
+   if(pos<0)return esc(text);
+   return esc(text.slice(0,pos))+'<mark>'+esc(text.slice(pos,pos+q.length))+'</mark>'+esc(text.slice(pos+q.length));
+ }
+ function render(reset=true){
+   if(reset){limit=10;results.scrollTop=0}
+   const q=input.value.trim();
+   const all=index?findKnowledge(index,q):[];
+   const filtered=all.filter(it=>!filters.value||it.type===filters.value);
+   $('found').textContent=q&&index?(filters.value?filtered.length+' / ':'')+all.length+' 条结果':'';
+   $('askQuery').disabled=!q;
+   if(!q){results.innerHTML='<p class="search-hint">试试这些关键词</p>';suggestions();return}
+   if(!index){results.textContent='正在加载索引…';return}
+   if(!filtered.length){
+     results.innerHTML='<p class="search-hint">'+(all.length?'当前分类中没有匹配内容，请切换到全部。':'暂未找到相关内容，换个关键词或带着问题去问 AI。')+'</p>';
+     suggestions();return
+   }
+   results.innerHTML=filtered.slice(0,limit).map(it=>{
+     const pos=it.text.toLowerCase().indexOf(q.toLowerCase());
+     const snippet=pos<0||it.title.toLowerCase().includes(q.toLowerCase())?it.summary:
+         (pos>22?'…':'')+it.text.slice(Math.max(0,pos-22),pos+q.length+62)+(pos+q.length+62<it.text.length?'…':'');
+     return `<a href="${root}${esc(it.url)}"><small>${esc(it.typeLabel)}</small><strong>${highlight(it.title,q)}</strong><p>${highlight(snippet,q)}</p></a>`;
+   }).join('');
+   if(limit<filtered.length){
+     const more=document.createElement('button');more.textContent='查看更多结果 ↓';
+     more.onclick=()=>{const n=limit;limit+=10;render(false);results.children[n]?.focus()};results.append(more);
+   }
+ }
+ function suggestions(){
+   const box=document.createElement('div');box.className='hints';
+   for(const q of ['战略落地','企业四要素','需求诊断','供应链','5标法']){
+     const b=document.createElement('button'); b.textContent=q;b.onclick=()=>{input.value=q;filters.value='';render();input.focus()};box.append(b);
+   }
+   results.append(box)
+ }
+ async function load(){
+   if(index)return;
+   try{
+     loading??=fetch(root+'assets/search-index.json').then(r=>{if(!r.ok)throw Error();return r.json()});
+     index=await loading;
+     const types=new Map(index.map(i=>[i.type,i.typeLabel]));
+     filters.replaceChildren(new Option('全部类型',''));
+     for(const [key,label] of types)filters.add(new Option(label,key));
+     render();
+   }catch{
+     loading=null;
+     results.innerHTML='<p>索引暂时无法加载。</p><button>重新加载</button>';
+     results.querySelector('button').onclick=load;
+   }
+ }
+ function search(q){
+   if(q!==undefined){input.value=q;filters.value=''}
+   dialog.showModal();input.focus();render();load()
+ }
+ document.querySelectorAll('[data-search-open]').forEach(b=>b.onclick=()=>search());
+ document.querySelector('[data-search-close]').onclick=()=>dialog.close();
+ dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+ input.oninput=()=>{filters.value='';render();if(!index)load()};
+ input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)results.querySelector('a')?.click()};
+ filters.onchange=()=>render();
+ $('askQuery').onclick=()=>transfer(input.value.trim());
+ document.querySelectorAll('[data-term]').forEach(b=>b.onclick=()=>search(b.dataset.term));
+ if(hero){
+   $('homeForm').onsubmit=e=>{e.preventDefault();search(hero.value)};
+   $('askHome').onclick=()=>transfer(hero.value.trim());
+   dialog.onclose=()=>{hero.value=input.value};
+ }
+ document.addEventListener('keydown',e=>{
+   if(e.key==='/'&&!/input|textarea|select/i.test(document.activeElement.tagName)&&!dialog.open){e.preventDefault();search(hero?.value)}
+   if(e.key==='Escape'&&sidebar.classList.contains('is-open'))drawer(false);
+ });
+ for(const heading of document.querySelectorAll('h2[data-part]')){
+   const actions=document.createElement('div');actions.className='part-actions';
+   const ask=document.createElement('button');ask.className='ask-part';ask.textContent='结合本节提问 ↗';ask.dataset.sectionAsk=heading.id;
+   const copy=document.createElement('button');copy.className='copy-part';copy.textContent='复制本节链接';
+   copy.onclick=async()=>{
+     const url=location.origin+location.pathname+'#'+heading.id;
+     try{await navigator.clipboard.writeText(url);copy.textContent='已复制';setTimeout(()=>copy.textContent='复制本节链接',1500)}
+     catch{prompt('复制本节链接',url)}
+   };
+   actions.append(ask,copy);
+   (heading.closest('.section-title')||heading).after(actions);
+ }
+ document.querySelectorAll('[data-section-ask]').forEach(button=>button.onclick=()=>{
+   const heading=$(button.dataset.sectionAsk);
+   transfer('',{title:document.querySelector('h1').textContent,heading:heading.textContent,path:location.pathname,anchor:heading.id});
+ });
+ document.querySelectorAll('.toc a').forEach(link=>link.onclick=()=>{const d=link.closest('details');if(d)d.open=false});
+ const headings=[...document.querySelectorAll('h2[data-part]')];
+ if(headings.length){
+   const sync=()=>{
+     const current=headings.filter(h=>h.getBoundingClientRect().top<125).at(-1)||headings[0];
+     document.querySelectorAll('.toc a').forEach(a=>a.classList.toggle('current',a.hash==='#'+current.id));
+   };
+   window.addEventListener('scroll',sync,{passive:true});sync();
+ }
+ const legacy=location.hash.match(/^#\/(concept|framework|case|logic)\/([a-z0-9-]+)$/i);
+ if(legacy)location.replace(root+({concept:'concepts',framework:'frameworks',case:'cases',logic:'viewpoints'})[legacy[1]]+'/'+legacy[2].toLowerCase()+'/');
 })();
-

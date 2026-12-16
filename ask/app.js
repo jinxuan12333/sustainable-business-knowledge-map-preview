@@ -26,6 +26,19 @@ let chatId = crypto.randomUUID();
 let draftTurns = [];
 let quotaUsage;
 let pending = false;
+let controller,context;
+const drafts=new Map();
+function setContext(c){
+  context=c;byId('context').hidden=!c;
+  const link=byId('original');
+  link.textContent=c?c.title+' · '+c.heading:'';
+  if(c)link.href=c.path+'#'+c.anchor;
+  input.placeholder=c?'针对本节提问':'向思想库提问';
+}
+byId('removeContext').onclick=()=>{setContext(null);input.focus()};
+byId('cancel').onclick=()=>controller?.abort();
+function stopVisible(on){byId('cancel').hidden=!on;submit.hidden=on}
+
 let followScroll = true;
 
 function withHistoryLock(callback) {
@@ -130,6 +143,7 @@ function addTurn(question) {
 
 function openChat(id) {
   if (pending) return;
+  drafts.set(chatId,{text:input.value,context,top:viewport.scrollTop});
   chatId = id;
   draftTurns = [];
   savingNotice("");
@@ -138,10 +152,11 @@ function openChat(id) {
   for (const turn of chat?.turns || []) renderFinal(addTurn(turn.question), turn.result);
   byId("empty").hidden = Boolean(chat?.turns.length);
   setDrawer(false, false);
-  input.value = "";
+  input.value=drafts.get(id)?.text||'';
+  setContext(drafts.get(id)?.context);
   input.focus();
   followScroll = true;
-  scrollIfFollowing();
+  if(drafts.has(id))viewport.scrollTop=drafts.get(id).top;else scrollIfFollowing();
   updateControls();
   showHistory();
 }
@@ -172,13 +187,14 @@ async function forgetChat(id) {
     pending = false;
   }
   if (removed && id === chatId) openChat(crypto.randomUUID());
+  if(removed)drafts.delete(id);
   updateControls();
   showHistory();
 }
 
 function showHistory() {
   historyList.replaceChildren();
-  byId("history-usage").textContent = quotaUsage === undefined ? "每个 IP 20 个名额" : "当前 IP " + quotaUsage + " / " + chatLimit;
+  byId("history-usage").textContent = quotaUsage >= 17 ? "共享名额 " + quotaUsage + " / " + chatLimit : "";
   byId("no-history").hidden = chats.length > 0;
   for (const chat of chats) {
     const item = element("li");
@@ -221,7 +237,11 @@ function showStatus(container, text) {
 }
 
 async function showAnswer(raw) {
-  const question = raw.trim();
+  const question=raw.trim();
+  const cited=context;
+  const topic=cited?'结合《'+cited.title+'》中“'+cited.heading+'”一节，':'';
+  const requestQuestion=topic+question;
+  if(requestQuestion.length>500){savingNotice('含引用标题在内请控制在 500 字以内。');return}
   if (pending || question.length < 2 || question.length > 500) return;
   const history = requestHistory([...(chats.find(({ id }) => id === chatId)?.turns || []), ...draftTurns]);
   pending = true;
@@ -229,7 +249,9 @@ async function showAnswer(raw) {
   input.value = "";
   updateControls();
   showHistory();
-  const reply = addTurn(question);
+  const reply=addTurn(requestQuestion);
+  controller=new AbortController();
+  stopVisible(true);
   showStatus(reply, "正在理解问题");
   scrollIfFollowing();
 
@@ -240,8 +262,8 @@ async function showAnswer(raw) {
   let final;
   try {
     const response = await fetch("./api/assistant/ask", {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question, history }),
-      cache: "no-store", signal: AbortSignal.timeout(65_000)
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({question:requestQuestion,history,section:cited}),
+      cache: "no-store", signal: AbortSignal.any([controller.signal,AbortSignal.timeout(65_000)])
     });
     if (!response.ok || !response.headers.get("content-type")?.includes("application/x-ndjson")) throw new Error();
     for await (const line of streamLines(response.body)) {
@@ -270,15 +292,18 @@ async function showAnswer(raw) {
     if (!final) throw new Error();
     if (frame) cancelAnimationFrame(frame);
     renderFinal(reply, final);
-    const turn = { question, result: final };
+    stopVisible(false);
+    const turn = {question:requestQuestion,result:final};
     if (completeTurn(turn)) {
       draftTurns = [...draftTurns, turn].slice(-15);
       await persistCurrent();
     }
   } catch {
     if (frame) cancelAnimationFrame(frame);
-    renderFinal(reply, { answer: "这次没有得到回答，请再问一次。" });
+    if(!input.value)input.value=question;
+    renderFinal(reply, {answer:controller.signal.aborted?'已停止生成。':'这次没有得到回答，请再问一次。'});
   } finally {
+    stopVisible(false);controller=null;
     pending = false;
     updateControls();
     showHistory();
@@ -327,9 +352,19 @@ window.addEventListener("storage", (event) => {
 });
 
 const url = new URL(location.href);
+if(url.hash==='#draft'){
+  try{
+    const draft=JSON.parse(sessionStorage.getItem('askDraft'));
+    sessionStorage.removeItem('askDraft');
+    const c=draft?.context;
+    if(c&&/^\/[a-z-]+\/[a-z0-9-]+\/$/.test(c.path)&&/^[a-z0-9-]+$/.test(c.anchor))setContext(c);
+    input.value=String(draft?.question||'').slice(0,500);updateControls();input.focus();
+  }catch{}
+  url.hash='';window.history.replaceState(null,'',url);
+}
 const initialQuestion = url.searchParams.get("q");
 if (initialQuestion !== null) {
   url.searchParams.delete("q");
   window.history.replaceState(null, "", url);
-  showAnswer(initialQuestion.slice(0, 500));
+  input.value=initialQuestion.slice(0,500);updateControls();input.focus();
 }

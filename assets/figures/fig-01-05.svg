@@ -10,4 +10,4 @@
   <text x="1040" y="335" text-anchor="middle" class="txt label">新型</text><text x="1040" y="385" text-anchor="middle" class="txt label">战略</text><text x="1040" y="435" text-anchor="middle" class="txt label">空间</text>
   <text x="350" y="670" text-anchor="middle" class="txt note">利润导向　财务考核　股东价值</text>
   <text x="1040" y="670" text-anchor="middle" class="txt note">目的导向　三重考量　共享价值</text>
-</svg>
+<style>text,tspan,foreignObject *{font-family:"Microsoft YaHei","微软雅黑",sans-serif!important}</style></svg>

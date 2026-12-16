@@ -73,4 +73,4 @@
     <path d="M745 250 C655 275 565 335 520 395" class="flow"/>
     <text x="450" y="300" class="txt note">回到真实痛点</text>
   </g>
-</svg>
+<style>text,tspan,foreignObject *{font-family:"Microsoft YaHei","微软雅黑",sans-serif!important}</style></svg>

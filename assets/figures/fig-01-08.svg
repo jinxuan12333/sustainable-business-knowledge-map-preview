@@ -19,4 +19,4 @@
   <rect x="1160" y="610" width="270" height="60" rx="4" fill="#174d45"/><text x="1295" y="650" text-anchor="middle" class="txt note" fill="#fff">实质性议题甄别</text>
   <path d="M1030 740 Q1260 760 1300 690" class="arrow"/>
   <g class="dot"><circle cx="610" cy="420" r="16"/><circle cx="704" cy="472" r="16"/><circle cx="620" cy="540" r="16"/><circle cx="790" cy="550" r="16"/><circle cx="555" cy="620" r="16"/><circle cx="748" cy="650" r="16"/><circle cx="860" cy="670" r="16"/><circle cx="705" cy="730" r="16"/><circle cx="810" cy="765" r="16"/><circle cx="940" cy="700" r="16"/></g>
-</svg>
+<style>text,tspan,foreignObject *{font-family:"Microsoft YaHei","微软雅黑",sans-serif!important}</style></svg>

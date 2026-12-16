@@ -10,4 +10,4 @@
   <g><circle cx="825" cy="220" r="75" class="node"/><text x="825" y="235" text-anchor="middle" class="txt name">贯标</text><text x="735" y="350" class="txt item">• 落实到全员全流程</text><text x="735" y="395" class="txt item">• 伴随变革管理</text><text x="735" y="440" class="txt item">• 落实到供应链管理</text><text x="735" y="485" class="txt item">• 形成新的作业规范</text></g>
   <g><circle cx="1155" cy="220" r="75" class="node"/><text x="1155" y="235" text-anchor="middle" class="txt name">测标</text><text x="1065" y="350" class="txt item">• 指标管理体系</text><text x="1065" y="395" class="txt item">• 数字化智能化</text><text x="1065" y="440" class="txt item">• 动态反馈机制</text><text x="1065" y="485" class="txt item">• 精益改善</text></g>
   <g><circle cx="1495" cy="220" r="75" class="node"/><text x="1495" y="235" text-anchor="middle" class="txt name">达标</text><text x="1405" y="350" class="txt item">• 信息披露</text><text x="1405" y="395" class="txt item">• 利益相关方沟通</text><text x="1405" y="440" class="txt item">• ESG评级</text></g>
-</svg>
+<style>text,tspan,foreignObject *{font-family:"Microsoft YaHei","微软雅黑",sans-serif!important}</style></svg>

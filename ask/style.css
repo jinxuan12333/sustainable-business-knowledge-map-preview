@@ -1,6 +1,6 @@
 :root {
   color-scheme: light;
-  font: 16px/1.65 "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  font: 16px/1.65 "Microsoft YaHei","微软雅黑",sans-serif;
   color: #202a27;
   background: #fafbf9;
   --green: #08745d;
@@ -142,3 +142,7 @@ textarea::placeholder { color: #596862; }
   .transcript { gap: 1.5rem; padding-top: 1rem; }
   .reply { padding-right: 0; }
 }
+.context{display:flex;align-items:center;gap:6px;background:#eaf3ec;color:#225d4b;font-size:14px;border-radius:9px;padding:0 8px;margin-bottom:5px}
+.context a{flex:1;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.context button{min-width:44px;min-height:44px;background:none;border:0;color:inherit;font-size:20px}
+.copy-reply{margin-top:12px;color:#135a49}.history-hint{line-height:1.6}
+@media(max-width:620px){.reset,#submit{min-height:44px}#submit{width:44px}.brand{font-size:13px;gap:6px}.conversation{min-width:0}.reply{min-width:0}}

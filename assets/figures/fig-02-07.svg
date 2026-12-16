@@ -51,4 +51,4 @@
   </g>
   <path d="M1270 315 C1340 315 1355 310 1430 310" class="rule"/><path d="M1270 425 C1340 425 1355 680 1430 680" class="rule"/><path d="M1270 535 C1330 535 1350 410 1430 410" class="rule"/><path d="M1270 645 C1340 645 1355 865 1430 865" class="rule"/><path d="M1270 765 C1345 765 1355 1030 1430 1030" class="rule"/><path d="M1270 765 C1340 765 1355 950 1430 950" class="rule"/>
   <path d="M1740 160 V105 H950 V160" class="rule"/>
-</svg>
+<style>text,tspan,foreignObject *{font-family:"Microsoft YaHei","微软雅黑",sans-serif!important}</style></svg>
