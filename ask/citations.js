@@ -17,7 +17,8 @@ export function sourceLink(source) {
 
 function stripRawIds(text) {
   return text.replace(/[（(]\s*(?:(?:E\d+(?:\.\d+)?|S\d+)[、，,\s]*)+[）)]/gu, "")
-    .replace(/\bE\d+(?:\.\d+)?\b|(?<!IFRS[ \u00a0])\bS\d+\b/gu, "");
+    .replace(/\bE\d+(?:\.\d+)?\b|(?:IFRS[ \u00a0])?\bS\d+\b/gu,
+      token => token.startsWith("IFRS") ? token : "");
 }
 
 export function visibleDraft(text) {
@@ -85,18 +86,37 @@ export function plainHistory(text) {
     .replace(/\[S\d+\]/gu, "").split("§§", 1)[0]);
 }
 
+export async function* responseLines(response) {
+  // Some embedded browsers expose fetch without a readable response stream.
+  // Consume the same request as text so a fallback cannot trigger a second charge.
+  if (typeof response.body?.getReader !== "function" || typeof TextDecoder !== "function") {
+    yield* (await response.text()).split(/\r?\n/u);
+    return;
+  }
+  yield* streamLines(response.body);
+}
+
 export async function* streamLines(stream) {
   const decoder = new TextDecoder();
+  const reader = stream.getReader();
   let buffer = "";
-  for await (const bytes of stream) {
-    buffer += decoder.decode(bytes, { stream: true });
-    let end;
-    while ((end = buffer.indexOf("\n")) !== -1) {
-      yield buffer.slice(0, end).replace(/\r$/u, "");
-      buffer = buffer.slice(end + 1);
+  let finished = false;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) { finished = true; break; }
+      buffer += decoder.decode(value, { stream: true });
+      let end;
+      while ((end = buffer.indexOf("\n")) !== -1) {
+        yield buffer.slice(0, end).replace(/\r$/u, "");
+        buffer = buffer.slice(end + 1);
+      }
+      if (buffer.length > 128_000) throw new Error("Stream line too long");
     }
-    if (buffer.length > 128_000) throw new Error("Stream line too long");
+    buffer += decoder.decode();
+    if (buffer) yield buffer.replace(/\r$/u, "");
+  } finally {
+    if (!finished) reader.cancel().catch(() => {});
+    reader.releaseLock();
   }
-  buffer += decoder.decode();
-  if (buffer) yield buffer.replace(/\r$/u, "");
 }

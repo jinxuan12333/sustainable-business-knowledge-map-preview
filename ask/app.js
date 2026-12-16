@@ -1,6 +1,6 @@
-import { streamLines, visibleDraft } from "./citations.js";
-import { chatLimit, completeTurn, loadChats, requestHistory, saveChats, saveTurn } from "./chat-history.js";
-import { element, renderFinal, renderMarkdown } from "./render-answer.js";
+import { responseLines, visibleDraft } from "./citations.js?v=94f3bdac12db";
+import { chatLimit, completeTurn, loadChats, requestHistory, saveChats, saveTurn } from "./chat-history.js?v=94f3bdac12db";
+import { element, renderFinal, renderMarkdown } from "./render-answer.js?v=94f3bdac12db";
 
 const byId = (id) => document.getElementById(id);
 const form = byId("ask");
@@ -22,7 +22,15 @@ const questions = [
 let storage;
 try { storage = window.localStorage; } catch { /* Browsers may block storage. */ }
 let chats = loadChats(storage);
-let chatId = crypto.randomUUID();
+function newChatId() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 15) | 64;
+  bytes[8] = (bytes[8] & 63) | 128;
+  const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
+}
+let chatId = newChatId();
 let draftTurns = [];
 let quotaUsage;
 let pending = false;
@@ -46,14 +54,20 @@ function withHistoryLock(callback) {
 }
 
 async function historyQuota(method = "GET", data) {
-  const response = await fetch("./api/assistant/history", {
-    method, cache: "no-store", signal: AbortSignal.timeout(6_000),
-    ...(data ? { headers: { "content-type": "application/json" }, body: JSON.stringify(data) } : {})
-  });
-  if (!response.ok) throw new Error("无法核对对话名额");
-  const result = await response.json();
-  quotaUsage = result.used;
-  return result;
+  const request = new AbortController();
+  const timer = setTimeout(() => request.abort(), 6000);
+  try {
+    const response = await fetch("./api/assistant/history", {
+      method, cache: "no-store", signal: request.signal,
+      ...(data ? { headers: { "content-type": "application/json" }, body: JSON.stringify(data) } : {})
+    });
+    if (!response.ok) throw new Error("无法核对对话名额");
+    const result = await response.json();
+    quotaUsage = result.used;
+    return result;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function savingNotice(text) {
@@ -186,7 +200,7 @@ async function forgetChat(id) {
   } finally {
     pending = false;
   }
-  if (removed && id === chatId) openChat(crypto.randomUUID());
+  if (removed && id === chatId) openChat(newChatId());
   if(removed)drafts.delete(id);
   updateControls();
   showHistory();
@@ -250,7 +264,15 @@ async function showAnswer(raw) {
   updateControls();
   showHistory();
   const reply=addTurn(requestQuestion);
-  controller=new AbortController();
+  const request = new AbortController();
+  controller = request;
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    if (request.signal.aborted) return;
+    timedOut = true;
+    request.abort();
+  }, 65000);
+  let failure = "连接中断，请检查网络后重新发送。";
   stopVisible(true);
   showStatus(reply, "正在理解问题");
   scrollIfFollowing();
@@ -263,10 +285,14 @@ async function showAnswer(raw) {
   try {
     const response = await fetch("./api/assistant/ask", {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({question:requestQuestion,history,section:cited}),
-      cache: "no-store", signal: AbortSignal.any([controller.signal,AbortSignal.timeout(65_000)])
+      cache: "no-store", signal: request.signal
     });
-    if (!response.ok || !response.headers.get("content-type")?.includes("application/x-ndjson")) throw new Error();
-    for await (const line of streamLines(response.body)) {
+    if (!response.ok || !response.headers.get("content-type")?.includes("application/x-ndjson")) {
+      failure = "问答服务暂时无法连接，请稍后再试。";
+      throw new Error();
+    }
+    for await (const line of responseLines(response)) {
+      if (request.signal.aborted) throw new Error();
       if (!line) continue;
       const event = JSON.parse(line);
       if (event.t === "status") {
@@ -286,10 +312,12 @@ async function showAnswer(raw) {
         final = event;
         break;
       } else if (event.t === "error") {
+        failure = "暂时无法生成回答，请稍后再试。";
         throw new Error();
       }
     }
-    if (!final) throw new Error();
+    if (!final || request.signal.aborted) throw new Error();
+    clearTimeout(timer);
     if (frame) cancelAnimationFrame(frame);
     renderFinal(reply, final);
     stopVisible(false);
@@ -301,8 +329,10 @@ async function showAnswer(raw) {
   } catch {
     if (frame) cancelAnimationFrame(frame);
     if(!input.value)input.value=question;
-    renderFinal(reply, {answer:controller.signal.aborted?'已停止生成。':'这次没有得到回答，请再问一次。'});
+    renderFinal(reply, { answer: timedOut ? "等待回答超时，请重新发送。" :
+      request.signal.aborted ? "已停止生成。" : failure });
   } finally {
+    clearTimeout(timer);
     stopVisible(false);controller=null;
     pending = false;
     updateControls();
@@ -311,7 +341,7 @@ async function showAnswer(raw) {
   }
 }
 
-reset.addEventListener("click", () => openChat(crypto.randomUUID()));
+reset.addEventListener("click", () => openChat(newChatId()));
 byId("save-current").addEventListener("click", async () => {
   if (pending) return;
   pending = true;

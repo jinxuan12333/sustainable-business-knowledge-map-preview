@@ -1,4 +1,4 @@
-import { groupSources, sourceLink, tools } from "./citations.js";
+import { groupSources, sourceLink, tools } from "./citations.js?v=94f3bdac12db";
 
 export function element(tag, text) {
   const node = document.createElement(tag);
@@ -117,7 +117,7 @@ export function renderFinal(container, result) {
   const sources = Array.isArray(result.sources) ? result.sources : [];
   renderMarkdown(prose, result.answer, sources);
   container.replaceChildren(prose);
-  if (Object.hasOwn(tools, result.tool)) {
+  if (Object.prototype.hasOwnProperty.call(tools, result.tool)) {
     const [name, description] = tools[result.tool];
     const card = element("aside");
     card.className = "tool-card";
