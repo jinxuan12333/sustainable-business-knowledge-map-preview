@@ -47,7 +47,7 @@
     if(!selected.length)list.textContent="没有匹配节点，请换个关键词。";
     for(const n of selected){
       const row=document.createElement('details'), title=document.createElement('summary');
-      title.textContent=names.get(n.type)+" · "+n.label;
+      title.textContent=(n.sourceKind || names.get(n.type))+" · "+n.label;
       const desc=document.createElement('p');desc.textContent=n.summary;
       const link=document.createElement('a');link.href=root+n.url;link.textContent="阅读原文 →";
       row.append(title,desc,link);
@@ -138,14 +138,14 @@
   function choices(){
     const hits=ordered.filter(matches);
     picker.replaceChildren(new Option(hits.length?"选择节点查看关联":"没有匹配节点",""));
-    for(const n of hits)picker.add(new Option(n.label,n.id));
+    for(const n of hits)picker.add(new Option(n.sourceKind ? n.sourceKind+" · "+n.label : n.label,n.id));
     picker.disabled=!hits.length;
     const preview=search.value.trim()?hits[0]:byId.get(focusId);
     picker.value=preview?.id||"";
     detail.hidden=!preview;
     if(!preview)return;
     const focused=preview.id===focusId;
-    detail.querySelector("small").textContent=names.get(preview.type)+(focused?" · 当前中心":" · 搜索结果");
+    detail.querySelector("small").textContent=(preview.sourceKind || names.get(preview.type))+(focused?" · 当前中心":" · 搜索结果");
     detail.querySelector("strong").textContent=preview.label;
     detail.querySelector("p").textContent=preview.summary||"";
     $("readNode").href=root+preview.url;

@@ -47,10 +47,11 @@
      suggestions();return
    }
    results.innerHTML=filtered.slice(0,limit).map(it=>{
-     const pos=it.text.toLowerCase().indexOf(q.toLowerCase());
-     const snippet=pos<0||it.title.toLowerCase().includes(q.toLowerCase())?it.summary:
-         (pos>22?'…':'')+it.text.slice(Math.max(0,pos-22),pos+q.length+62)+(pos+q.length+62<it.text.length?'…':'');
-     return `<a href="${root}${esc(it.url)}"><small>${esc(it.typeLabel)}</small><strong>${highlight(it.title,q)}</strong><p>${highlight(snippet,q)}</p></a>`;
+     const needle=q.toLowerCase();
+     const hit=it.title.toLowerCase().includes(needle)||it.summary.toLowerCase().includes(needle)
+       ? null : it.passages?.find(([start,end])=>it.text.slice(start,end).toLowerCase().includes(needle));
+     const snippet=hit?it.text.slice(...hit):it.summary;
+     return `<a href="${root}${esc(it.url)}"><small>${esc(it.sourceKind||it.typeLabel)}</small><strong>${highlight(it.title,q)}</strong><p>${highlight(snippet,q)}</p></a>`;
    }).join('');
    if(limit<filtered.length){
      const more=document.createElement('button');more.textContent='查看更多结果 ↓';
